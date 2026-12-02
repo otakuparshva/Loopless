@@ -1,26 +1,12 @@
 import type { ReactNode } from "react";
 
-import { toggleThemeAction } from "@/app/theme-actions";
 import { Brand } from "./brand";
 import { Icon } from "./icons";
 import { AppStatus, Crumb } from "./pwa";
 import { Sprite } from "./sprites";
+import { ThemeToggle, type Theme } from "./theme-toggle";
 
-export type Theme = "dark" | "ashes";
-
-/** Switches world. Used in the top bar and on the sidebar world card. */
-export function ThemeToggle({ theme, variant = "top" }: { theme: Theme; variant?: "top" | "card" }) {
-  const toAshes = theme === "dark";
-  const label = variant === "card" ? (toAshes ? "Transform to Ashes" : "Return to Halloween") : toAshes ? "Ashes World" : "Halloween World";
-  return (
-    <form action={toggleThemeAction}>
-      <button type="submit" className={variant === "card" ? "btn btn-sm btn-block" : "btn btn-sm"} aria-label={toAshes ? "Switch to the light Ashes World theme" : "Switch to the dark Halloween World theme"}>
-        <Icon name={toAshes ? "sun" : "moon"} size={15} />
-        {label}
-      </button>
-    </form>
-  );
-}
+export type { Theme };
 
 function WorldCard({ theme }: { theme: Theme }) {
   const dark = theme === "dark";
