@@ -429,27 +429,81 @@ Optional purposes must not be silently enabled.
 
 **Status:** Approved
 
+## 13a. Technology and Tenancy Decisions (approved by the project owner, 2026-12-02)
+
+### D-044 — Frontend and Backend Technology
+
+**Decision:** Next.js with TypeScript, built as one modular full-stack application.
+
+**Resolves:** U-002. **Status:** Approved
+
+### D-045 — Database and File Storage
+
+**Decision:** Supabase PostgreSQL is the database. Supabase private Storage holds user files.
+
+**Resolves:** U-003, U-004. **Status:** Approved
+
+**Open detail:** Supabase project region and data residency are not yet decided.
+
+### D-046 — Authentication Provider
+
+**Decision:** Supabase Auth is the authentication provider.
+
+**Resolves:** U-010 (provider only). **Status:** Approved
+
+**Open detail:** Login methods, MFA policy, the email delivery service, and the final role-permission matrix (U-008) remain TBD.
+
+### D-047 — Deployment Target
+
+**Decision:** Vercel is the deployment target.
+
+**Resolves:** U-001 (application hosting only). **Status:** Approved
+
+**Open detail:** Plan tiers and production readiness of the chosen plans are not decided. No deployment has been made.
+
+### D-048 — CI/CD
+
+**Decision:** GitHub Actions on the existing GitHub repository runs the CI checks.
+
+**Resolves:** U-015 (CI). **Status:** Approved
+
+**Open detail:** Release approval and production deployment automation remain TBD.
+
+### D-049 — Initial Tenancy Model
+
+**Decision:** Every user has a personal tenant. Organisation sharing is deferred and is not part of the first release.
+
+**Status:** Approved
+
+### D-050 — AI Runtime Availability
+
+**Decision:** No external AI provider or API key is available. Loopless is built with a provider abstraction and no simulated AI responses. No AI provider, subscription or paid service may be added without the project owner's approval.
+
+**Status:** Approved
+
+**Open detail:** U-006 and U-007 remain TBD.
+
 ## 14. Unresolved Decisions
 
 The following decisions must not be invented or silently finalized.
 
 | ID | Decision area | Status |
 |---|---|---|
-| U-001 | Final hosting provider | TBD |
-| U-002 | Frontend and backend technology | TBD |
-| U-003 | Database technology | TBD |
-| U-004 | File storage provider | TBD |
+| U-001 | Final hosting provider | Application hosting approved (D-047); plan tier TBD |
+| U-002 | Frontend and backend technology | Approved (D-044) |
+| U-003 | Database technology | Approved (D-045) |
+| U-004 | File storage provider | Approved (D-045) |
 | U-005 | Local versus cloud processing boundaries | TBD |
 | U-006 | AI providers and model list | TBD |
 | U-007 | Exact model-routing strategy | TBD |
 | U-008 | Final role-permission matrix | TBD |
 | U-009 | External agent publication and review process | TBD |
-| U-010 | Authentication provider and methods | TBD |
+| U-010 | Authentication provider and methods | Provider approved (D-046); methods TBD |
 | U-011 | Final supported language list | TBD |
 | U-012 | File limits and retention periods | TBD |
 | U-013 | Monitoring and logging tools | TBD |
 | U-014 | Backup and recovery targets | TBD |
-| U-015 | CI/CD platform | TBD |
+| U-015 | CI/CD platform | CI approved (D-048); release process TBD |
 | U-016 | Browser support matrix | TBD |
 | U-017 | Performance and scalability targets | TBD |
 | U-018 | Desktop companion technology | TBD |

@@ -363,6 +363,32 @@ The phase sequence is defined in `phases.md`.
 
 Do not advance to Phase 1 until Phase 0 acceptance criteria have been satisfied.
 
+### Latest Session (2026-12-02): Phase 1 implementation
+
+**Active phase:** Phase 0 In Progress. Phase 1 is implemented locally and marked Blocked, because its database acceptance criterion cannot be verified without a Supabase project.
+
+**Approved decisions recorded:** D-044 to D-050 in `decision.md` (Next.js and TypeScript, Supabase, Vercel, GitHub Actions, personal tenant per user, no AI provider available).
+
+**Completed and verified locally (Node 22.21.1):**
+- Next.js 16 and TypeScript application in the repository root. Dependencies: next, react, react-dom, @supabase/supabase-js, server-only. Dev: typescript 5.9, eslint 9, eslint-config-next and type packages.
+- Environment validation (`src/lib/env-schema.ts`, `env.server.ts`), `.env.example`, and a `.gitignore` that excludes env files.
+- Structured JSON logger with redaction, a safe error type, the readiness endpoint `GET /api/health`, a home-page status panel that calls it, error and not-found pages, and baseline security headers.
+- A server-only Supabase client (service role, 5 s timeout) and the first migration `supabase/migrations/20261202000000_foundation_system_status.sql` (not applied).
+- One directory per backend module from `architecture.md` section 4, each containing only a README.
+- Scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `check:secrets`, `check`. In-repo secret scanner `scripts/check-secrets.mjs`.
+- CI workflow `.github/workflows/ci.yml` (lint, typecheck, test, secret scan, `npm audit --audit-level=high`, build).
+- Results: 23 of 23 unit tests pass. Typecheck, lint and secret scan are clean. `npm audit` found 0 vulnerabilities. The production build succeeds. With no environment configured, `GET /api/health` returns 503 with `config: error, database: not_configured`, as designed.
+
+**Not verified or not done:**
+- No Supabase project is connected: no `.env.local`, no MCP configuration, no Supabase or Vercel CLI. The database probe has never run against a real database.
+- The migration has not been applied (it needs a Supabase project and owner approval).
+- `kiro-cli` and `gh` are not on PATH. Kiro Crew is installed but was not used.
+- Content-Security-Policy and Strict-Transport-Security are deliberately not set yet (see `next.config.ts`). No rate limiting exists yet.
+
+**Known document gaps (unchanged):** the consent, audit, notification and usage modules have no owning phase in `phase.md`. Several documents describe `agent.md` as instructions for development agents, but it contains the runtime agent specification.
+
+**Next action:** The owner creates `.env.local` with a development Supabase project's URL and service-role key, and approves applying the first migration. Then re-run Phase 1 acceptance (`GET /api/health` must return 200) and request approval to start Phase 2.
+
 ## 15. Unresolved Technical Decisions
 
 The following items remain unresolved unless a newer approved entry exists in `DECISIONS.md`.

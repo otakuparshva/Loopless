@@ -598,8 +598,8 @@ The following table is the authoritative location for phase progress.
 
 | Phase | Name | Status |
 |---|---|---|
-| 0 | Project Preparation | Not Started |
-| 1 | Technical Foundation | Not Started |
+| 0 | Project Preparation | In Progress |
+| 1 | Technical Foundation | Blocked |
 | 2 | Authentication and User Management | Not Started |
 | 3 | Core User Interface | Not Started |
 | 4 | AI Foundation | Not Started |

@@ -1,0 +1,67 @@
+/*
+ * Phase 1 base styles only. The design system (themes, tokens, components)
+ * is implemented in Phase 3. System fonts are used so no third-party font
+ * request is made (decision D-030).
+ */
+:root {
+  color-scheme: light dark;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: var(--space-8) 0 var(--space-3);
+  font-size: 1.25rem;
+}
+
+button {
+  font: inherit;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
