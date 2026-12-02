@@ -475,6 +475,18 @@ Optional purposes must not be silently enabled.
 
 **Status:** Approved
 
+### D-051 — Supabase Session Library
+
+**Decision:** Use `@supabase/ssr`, Supabase's official package for keeping Auth sessions in HttpOnly cookies with Next.js. It is part of the approved Supabase Auth stack (D-046).
+
+**Status:** Approved (development decision recorded 2026-12-02)
+
+### D-052 — Provisional File Limit
+
+**Decision:** Uploads are limited to CSV, TXT, Markdown and JSON, at most 4 MB each and 20 files per task, to stay below Vercel's request body limit. PDF, images and audio are rejected until they can be processed.
+
+**Status:** Proposed. U-012 remains open for the final limits and retention periods.
+
 ### D-050 — AI Runtime Availability
 
 **Decision:** No external AI provider or API key is available. Loopless is built with a provider abstraction and no simulated AI responses. No AI provider, subscription or paid service may be added without the project owner's approval.

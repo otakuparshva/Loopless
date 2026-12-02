@@ -2,6 +2,6 @@
 
 **Responsibility:** Provider abstraction, routing, fallback, quotas and usage accounting.
 
-**Owning phase:** Phase 4
+**Status:** Routing rules implemented and tested. No provider connected (decision D-050)
 
-**Status:** Not implemented. This directory is reserved by the module list in `architecture.md` section 4. Do not add code here before the owning phase is authorised.
+`router.ts`. Connecting a provider needs owner approval.

@@ -2,6 +2,6 @@
 
 **Responsibility:** Upload validation, storage, processing and access control.
 
-**Owning phase:** Phase 7
+**Status:** Implemented, not yet verified against a live Supabase project
 
-**Status:** Not implemented. This directory is reserved by the module list in `architecture.md` section 4. Do not add code here before the owning phase is authorised.
+`validate.ts` (content checks, unit tested), `service.server.ts` (private tenant-scoped storage). CSV, TXT, Markdown and JSON only. No virus scanning is available.

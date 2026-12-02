@@ -5,7 +5,11 @@ export type ErrorCode =
   | "CONFIG_INVALID"
   | "DATABASE_UNAVAILABLE"
   | "BAD_REQUEST"
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
   | "NOT_FOUND"
+  | "CONFLICT"
+  | "RATE_LIMITED"
   | "INTERNAL";
 
 export class AppError extends Error {
@@ -31,8 +35,16 @@ function defaultStatus(code: ErrorCode): number {
   switch (code) {
     case "BAD_REQUEST":
       return 400;
+    case "UNAUTHENTICATED":
+      return 401;
+    case "FORBIDDEN":
+      return 403;
     case "NOT_FOUND":
       return 404;
+    case "CONFLICT":
+      return 409;
+    case "RATE_LIMITED":
+      return 429;
     case "CONFIG_INVALID":
     case "DATABASE_UNAVAILABLE":
       return 503;
@@ -69,4 +81,14 @@ export function toSafeError(
       },
     },
   };
+}
+
+/** Result type returned by server actions to the UI. */
+export type ActionResult<T = undefined> =
+  | { ok: true; data: T }
+  | { ok: false; message: string };
+
+export function actionError(error: unknown): { ok: false; message: string } {
+  if (error instanceof AppError) return { ok: false, message: error.safeMessage };
+  return { ok: false, message: "Something went wrong. Please try again." };
 }

@@ -392,6 +392,28 @@ Do not advance to Phase 1 until Phase 0 acceptance criteria have been satisfied.
 
 **Next action:** The owner creates `.env.local` with a development Supabase project's URL and service-role key, and approves applying the first migration. Then re-run Phase 1 acceptance (`GET /api/health` must return 200) and request approval to start Phase 2.
 
+### Latest Session (2026-12-02, later): application build and final audit
+
+**What exists now (code complete, not yet run against a live Supabase project):**
+- Sign-up, sign-in, sign-out, password reset, email confirmation, authenticator-app MFA, personal tenant per user, platform roles (admin requires MFA; admin is never granted by the app).
+- App shell with sidebar, task composer, live task page (plan review and approval, STOP, pause, resume, results, Markdown report download, activity log), task history, agent catalogue, custom agents with duplicate detection, workflows, files, settings (theme, optional memory, MFA, connection status), administration.
+- Four deterministic prebuilt agents: spreadsheet summary, period comparison, document overview, JSON inspector. No AI provider is connected (D-050); suggestions are word matching and are labelled as not AI.
+- Orchestrator: one step per call, STOP re-checked after claiming, late results rejected atomically in the database, abandoned steps failed visibly, step budget, rate limits, audit log.
+- Five migrations with row-level security on every table.
+
+**Verified in this session:**
+- 73 of 73 unit tests, typecheck, lint, production build, `npm audit` (0 vulnerabilities), secret scan.
+- All migrations executed on PostgreSQL 17 (PGlite, outside the repository) with Supabase stand-ins: 54 of 54 checks, including tenant isolation and STOP functions.
+- HTTP checks on the production build: auth redirects, 404, CSRF refusal, security headers, open-redirect refusal, no-store on auth cookie responses.
+- WCAG contrast for both themes: 32 of 32 pairs pass.
+- Headless Chrome screenshots of public pages at 500, 820 and 1440 px. Chrome cannot render narrower than 500 px on this machine.
+
+**Bugs found and fixed:** browser users could call server-only database functions (critical, Supabase default grants); a task could complete while its last step was running; open redirect in `/auth/confirm`; email links built from request headers (now `APP_URL`); non-atomic approval; foreign workflow IDs accepted; expired sessions shown as errors instead of redirecting; multi-file uploads exceeding the request limit; spoofable or global rate-limit keys; missing cache headers on auth cookie responses; ignored database write errors; archived agent names blocking new ones; missing files silently skipped; `/auth/confirm` returning 500; accessibility labels and focus handling; centred auth layout fragility.
+
+**Not verified (needs the owner):** anything that needs a live Supabase project (sign-in, uploads to Storage, real task runs, MFA), deployment to Vercel, CI for this commit.
+
+**Next action:** owner creates a development Supabase project, fills `.env.local`, applies the five migrations in order, and grants the first admin with SQL. Then run the app and test the signed-in flows end to end.
+
 ## 15. Unresolved Technical Decisions
 
 The following items remain unresolved unless a newer approved entry exists in `DECISIONS.md`.

@@ -2,6 +2,6 @@
 
 **Responsibility:** Task state, plans, dependencies, status and cancellation.
 
-**Owning phase:** Phase 6
+**Status:** Implemented. State machine unit tested; database paths not yet verified
 
-**Status:** Not implemented. This directory is reserved by the module list in `architecture.md` section 4. Do not add code here before the owning phase is authorised.
+`state-machine.ts`, `service.server.ts`.

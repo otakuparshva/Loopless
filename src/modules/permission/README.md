@@ -2,6 +2,6 @@
 
 **Responsibility:** Scopes, approval requests, grants, expiry and revocation.
 
-**Owning phase:** Phase 6
+**Status:** Partly implemented
 
-**Status:** Not implemented. This directory is reserved by the module list in `architecture.md` section 4. Do not add code here before the owning phase is authorised.
+Per-task plan approval with expiry (`approvals` table). Workflow/session approval and trusted recurring workflows are not built.

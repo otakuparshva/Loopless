@@ -2,6 +2,6 @@
 
 **Responsibility:** Authentication, sessions, account lifecycle and device registration.
 
-**Owning phase:** Phase 2
+**Status:** Implemented, not yet verified against a live Supabase project
 
-**Status:** Not implemented. This directory is reserved by the module list in `architecture.md` section 4. Do not add code here before the owning phase is authorised.
+`auth.server.ts` (session checked with `getUser()`, tenant from membership, MFA level). Pages in `src/app/(auth)`. Session refresh in `src/proxy.ts`. Device registration is Phase 9.

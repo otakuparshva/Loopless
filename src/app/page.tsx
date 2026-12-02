@@ -1,15 +1,9 @@
-import { SystemStatus } from "./system-status";
+import { redirect } from "next/navigation";
 
-export default function HomePage() {
-  return (
-    <main>
-      <h1>Loopless</h1>
-      <p>
-        This is the technical foundation of Loopless. The task workspace has not been
-        built yet.
-      </p>
-      <h2>System status</h2>
-      <SystemStatus />
-    </main>
-  );
+import { getAuthContext } from "@/modules/identity/auth.server";
+
+// The working application is the product: there is no marketing landing page (D-026).
+export default async function HomePage() {
+  const context = await getAuthContext();
+  redirect(context === null ? "/sign-in" : "/tasks/new");
 }

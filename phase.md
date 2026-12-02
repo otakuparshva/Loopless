@@ -599,14 +599,14 @@ The following table is the authoritative location for phase progress.
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Project Preparation | In Progress |
-| 1 | Technical Foundation | Blocked |
-| 2 | Authentication and User Management | Not Started |
-| 3 | Core User Interface | Not Started |
-| 4 | AI Foundation | Not Started |
-| 5 | Agent System | Not Started |
-| 6 | Orchestration Engine | Not Started |
-| 7 | Tools and File Processing | Not Started |
-| 8 | Memory and Knowledge | Not Started |
+| 1 | Technical Foundation | Blocked (needs a Supabase project) |
+| 2 | Authentication and User Management | Testing (code complete; live Supabase Auth not verified) |
+| 3 | Core User Interface | Testing (signed-in screens not yet seen with real data) |
+| 4 | AI Foundation | Blocked (no AI provider, D-050) |
+| 5 | Agent System | Testing |
+| 6 | Orchestration Engine | Testing |
+| 7 | Tools and File Processing | In Progress (files done; no tools or MCP approved) |
+| 8 | Memory and Knowledge | In Progress (task history and memory done; RAG needs AI) |
 | 9 | Desktop Companion | Not Started |
 | 10 | Developer Ecosystem | Not Started |
 | 11 | Testing and Hardening | Not Started |

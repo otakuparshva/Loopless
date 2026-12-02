@@ -2,6 +2,6 @@
 
 **Responsibility:** Budgets, limits, cost attribution and alerts.
 
-**Owning phase:** Phase 4 (cost controls); not otherwise assigned
+**Status:** Partly implemented
 
-**Status:** Not implemented. This directory is reserved by the module list in `architecture.md` section 4. Do not add code here before the owning phase is authorised.
+Per-task step budget, Postgres-backed rate limits (`consume_rate_limit`) and a usage ledger. No cost alerts.

@@ -2,6 +2,6 @@
 
 **Responsibility:** Scheduling, delegation, retries and concurrency.
 
-**Owning phase:** Phase 6
+**Status:** Implemented. Executor unit tested; database paths not yet verified
 
-**Status:** Not implemented. This directory is reserved by the module list in `architecture.md` section 4. Do not add code here before the owning phase is authorised.
+`plan.ts`, `executor.ts`: one bounded step per call, STOP re-checked after claiming a step, late results rejected atomically. Automatic retries are not implemented because built-in agents are deterministic.
