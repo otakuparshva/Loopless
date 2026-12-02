@@ -17,7 +17,9 @@ export async function toggleThemeAction(): Promise<void> {
   const next = store.get("theme")?.value === "ashes" ? "dark" : "ashes";
   store.set("theme", next, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
 
-  const context = await getAuthContext();
+  // Saving to the profile is a convenience: if the session cannot be checked right now,
+  // the cookie alone keeps the choice.
+  const context = await getAuthContext().catch(() => null);
   if (context !== null) {
     const supabase = await createUserClient();
     const { error } = await supabase.from("profiles").update({ theme: next, updated_at: new Date().toISOString() }).eq("user_id", context.userId);

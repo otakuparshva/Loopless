@@ -7,7 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Loopless",
     short_name: "Loopless",
     description: "Delegate business tasks to a team of agents, with your approval at every step.",
-    start_url: "/tasks/new",
+    // "/" shows the public workspace to visitors and sends signed-in users to their tasks,
+    // so opening the installed app never lands a visitor on a sign-in redirect.
+    start_url: "/",
     scope: "/",
     display: "standalone",
     display_override: ["window-controls-overlay", "standalone"],

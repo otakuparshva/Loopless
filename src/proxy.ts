@@ -1,31 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Routes that do not require a signed-in user.
-// The installable-app files (manifest, service worker, icons, offline page) and the
-// companion download contain no personal data and must load for signed-out visitors.
-const PUBLIC_PREFIXES = [
-  "/sign-in",
-  "/sign-up",
-  "/forgot-password",
-  "/auth/",
-  "/api/health",
-  "/privacy",
-  "/offline",
-  "/manifest.webmanifest",
-  "/sw.js",
-  "/icons/",
-  "/companion/",
-];
-
-function isPublic(pathname: string): boolean {
-  return pathname === "/" || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-}
+import { isPublic } from "./lib/routes";
+import { sessionState } from "./lib/supabase/session";
 
 /**
- * Refreshes the Supabase session cookie on every request and sends signed-out users to
- * sign-in. This is a convenience only: every page, action and API route checks
- * authorisation again on the server.
+ * Refreshes the Supabase session cookie on every request and sends signed-out visitors
+ * of protected pages to sign-in, remembering where they were going. This is a convenience
+ * only: every page, action and API route checks authorisation again on the server.
  */
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -43,6 +25,7 @@ export async function proxy(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet, cacheHeaders) {
+        // Refreshed tokens go to the page being rendered (request) and to the browser (response).
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
         response = NextResponse.next({ request });
         for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
@@ -53,16 +36,22 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const state = sessionState(await supabase.auth.getUser());
 
-  const { pathname } = request.nextUrl;
-  if (!user && !isPublic(pathname) && !pathname.startsWith("/api/")) {
+  const { pathname, search } = request.nextUrl;
+  // Only a definite "signed out" leads to sign-in. When Supabase cannot be reached the
+  // request continues and the page reports a temporary problem instead of logging the
+  // person out.
+  if (state === "signed_out" && !isPublic(pathname) && !pathname.startsWith("/api/")) {
     const signIn = request.nextUrl.clone();
     signIn.pathname = "/sign-in";
     signIn.search = "";
-    return NextResponse.redirect(signIn);
+    signIn.searchParams.set("next", `${pathname}${search}`);
+    const redirect = NextResponse.redirect(signIn);
+    // Carry over cookie changes, such as clearing an expired session.
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    redirect.headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate, max-age=0");
+    return redirect;
   }
   return response;
 }

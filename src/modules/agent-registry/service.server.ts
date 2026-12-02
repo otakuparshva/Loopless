@@ -76,17 +76,26 @@ export async function createAgent(context: AuthContext, input: CreateAgentInput)
     const field = allowed.get(key);
     if (field === undefined) throw new AppError("BAD_REQUEST", "The agent has a setting that this capability does not support.");
     if (value.length > field.maxLength) throw new AppError("BAD_REQUEST", `${field.label} is too long.`);
+    if (field.type === "select" && value.trim() !== "" && !(field.options ?? []).some((option) => option.value === value.trim())) {
+      throw new AppError("BAD_REQUEST", `Choose one of the options for ${field.label}.`);
+    }
     config[key] = value;
   }
   const normalised = normaliseConfig(config);
+  for (const field of capability.configFields) {
+    if (field.required && !normalised[field.key]) throw new AppError("BAD_REQUEST", `${field.label} is required.`);
+  }
+  const problem = capability.validateConfig?.(normalised) ?? null;
+  if (problem !== null) throw new AppError("BAD_REQUEST", problem);
 
   const available = await listAgents();
   const check = checkForDuplicate({ capability: capability.key, config: normalised }, available.map(toSummary));
   if (check.outcome === "equivalent") {
     return { outcome: "reuse", existingId: check.existing.id, existingName: check.existing.name };
   }
-  if (input.gapReason.length < 10) {
-    throw new AppError("BAD_REQUEST", "Explain in at least 10 characters why the existing agents do not cover this need.");
+  // A reason is only needed when agents with the same capability already exist (agent.md 3.1).
+  if (check.outcome === "similar" && input.gapReason.length < 10) {
+    throw new AppError("BAD_REQUEST", `Agents that do this already exist (${check.similar.map((agent) => agent.name).join(", ")}). Explain in at least 10 characters why they do not cover this need.`);
   }
 
   const slugBase = slugify(input.name);
@@ -109,7 +118,8 @@ export async function createAgent(context: AuthContext, input: CreateAgentInput)
       config: normalised,
       fingerprint: fingerprintFor(capability.key, normalised),
       risk: "low",
-      gap_reason: input.gapReason,
+      // Required by the database for custom agents; recorded automatically when no agent did this yet.
+      gap_reason: input.gapReason || `No existing agent offered "${capability.label}" with these settings.`.slice(0, 500),
     })
     .select("id")
     .single();

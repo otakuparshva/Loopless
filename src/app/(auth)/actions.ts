@@ -190,10 +190,20 @@ export async function verifyMfa(_prev: FormState, form: FormData): Promise<FormS
   redirect("/tasks/new");
 }
 
+/**
+ * Ends this browser's session: Supabase revokes its refresh token and the auth cookies are
+ * cleared. Other devices stay signed in ("local" scope). Then back to the public home page.
+ */
 export async function signOut(): Promise<void> {
-  const supabase = await createUserClient();
-  const { data } = await supabase.auth.getUser();
-  await supabase.auth.signOut();
-  if (data.user) await recordAudit({ action: "auth.signed_out", actorUserId: data.user.id, tenantId: null });
-  redirect("/sign-in");
+  try {
+    const supabase = await createUserClient();
+    const { data } = await supabase.auth.getUser();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) logger.warn("sign-out reported an error", { code: error.code });
+    if (data.user) await recordAudit({ action: "auth.signed_out", actorUserId: data.user.id, tenantId: null });
+  } catch (error) {
+    // signOut() clears the cookies even when Supabase cannot be reached.
+    logger.error("sign-out failed", { error });
+  }
+  redirect("/");
 }

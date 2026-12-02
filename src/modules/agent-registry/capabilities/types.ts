@@ -27,6 +27,13 @@ export type ConfigField = {
   help: string;
   /** Maximum length of the text value. */
   maxLength: number;
+  /**
+   * How the setting is entered. "condition" is a column, a comparison and a value, stored
+   * as "column|operator|value". Defaults to a one-line text box.
+   */
+  type?: "text" | "textarea" | "select" | "condition";
+  options?: Array<{ value: string; label: string }>;
+  required?: boolean;
 };
 
 export type Capability = {
@@ -38,6 +45,10 @@ export type Capability = {
   configFields: ConfigField[];
   /** Words used to suggest this capability from a task description. Not AI. */
   keywords: string[];
+  /** Building blocks for new agents are offered first when creating an agent. */
+  builder?: boolean;
+  /** Checks a configuration before an agent is saved. Returns a message for the user, or null. */
+  validateConfig?: (config: Record<string, string>) => string | null;
   run: (files: InputFile[], config: Record<string, string>) => CapabilityResult;
 };
 

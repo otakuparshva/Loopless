@@ -30,7 +30,7 @@ function signInHref(next: string): string {
  * loading any data. Anything that needs an account asks the visitor to sign in, and the
  * task they typed is kept for after sign-in.
  */
-export function GuestWorkspace({ configured, theme }: { configured: boolean; theme: Theme }) {
+export function GuestWorkspace({ configured, theme, sessionCheckFailed = false }: { configured: boolean; theme: Theme; sessionCheckFailed?: boolean }) {
   const [request, setRequest] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -113,9 +113,38 @@ export function GuestWorkspace({ configured, theme }: { configured: boolean; the
         </div>
       </section>
 
+      {sessionCheckFailed && (
+        <div className="notice notice-warning" role="status">
+          Loopless could not check whether you are signed in just now. If you were signed in, you still are. <Link href="/tasks/new">Open your workspace</Link>
+        </div>
+      )}
+
       <div className="notice notice-info" role="note">
         You can look around without an account. Sign in when you are ready to run a task. Your files and tasks stay private to you.
       </div>
+
+      <section className="panel" aria-labelledby="how-heading">
+        <h2 id="how-heading">How Loopless works</h2>
+        <ol className="howto">
+          <li>
+            <strong>Describe the outcome</strong> and attach CSV, text, Markdown or JSON files.
+          </li>
+          <li>
+            <strong>Review the plan.</strong> Loopless shows which agents will do each step. Nothing runs until you approve it, and STOP is always available.
+          </li>
+          <li>
+            <strong>Get checked results</strong> you can read on screen or download as a report.
+          </li>
+        </ol>
+        <div className="btn-row" style={{ marginTop: "var(--space-4)" }}>
+          <Link className="btn btn-primary" href="/sign-up">
+            Create a free account
+          </Link>
+          <Link className="btn" href={signInHref("/tasks/new")}>
+            Sign in
+          </Link>
+        </div>
+      </section>
 
       <h2>Agents on the team</h2>
       <div className="card-grid">

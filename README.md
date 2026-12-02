@@ -1,69 +1,91 @@
 # Loopless
 
-**Live site: [loopless-otakuparshvas-projects.vercel.app](https://loopless-otakuparshvas-projects.vercel.app)**
+**Open Loopless: [loopless-otakuparshvas-projects.vercel.app](https://loopless-otakuparshvas-projects.vercel.app)**
 
-Delegate business tasks to a team of agents, with your approval at every step. Loopless can be
-installed as an app from Chrome or Edge (use **Install app** in the top bar).
+Loopless helps you get everyday business work done. You describe what you need, attach your files, and a team of helpers called **agents** does the work. You see the plan before anything starts, and you can stop at any time.
 
-- Built-in agents run on the Loopless server: spreadsheet summary, period comparison, document
-  overview and JSON inspector.
-- **Local Kiro** (optional): hand free-form work to Kiro CLI running on your own computer, with
-  your own Kiro account. You approve every job on your computer before it starts. Loopless uses
-  no hosted AI service.
+---
 
-Product, architecture, security and process requirements are in the project documents in this
-repository. Start with `memory.md`, `rules.md` and `phase.md`.
+## What you can do
 
-## Stack (approved)
+- **Summarise a spreadsheet.** Get the number of rows, a description of every column, and totals, averages, lowest and highest values.
+- **Compare two periods.** Upload two spreadsheets, for example May and June sales, and see what was added, removed or changed.
+- **Get an overview of a document.** See the length, the headings and the most-used words in a text or Markdown file.
+- **Check a JSON file.** Find out whether it is valid and how it is structured.
+- **Save your own agents and workflows.** Keep agents with your own settings, and save a set of agents you use often so you can reuse it with one click.
+- **Download your results** as a report.
 
-Next.js and TypeScript, Supabase (PostgreSQL, Auth, private Storage), Vercel for hosting,
-GitHub Actions for CI.
+Loopless works with **CSV, TXT, Markdown and JSON** files, up to 4 MB each.
 
-## Local development
+---
 
-Requires Node.js 22.18 or newer.
+## How it works
 
-```bash
-npm install
-cp .env.example .env.local   # then fill in values for a development Supabase project
-npm run dev
-```
+1. **Describe the outcome.** Type what you need, for example: *"Compare May and June sales and show which products changed the most."*
+2. **Attach your files.**
+3. **Choose your agents.** Loopless suggests agents that match your words and files.
+4. **Review the plan.** Loopless shows which agent does each step and which files it reads. Nothing runs until you approve it.
+5. **Get your results.** Read them on screen or download them. Every result comes with checks that confirm the numbers add up.
 
-On Windows PowerShell, use `npm.cmd` if script execution is disabled.
+You can press **STOP** at any time.
 
-Never commit `.env.local` or any real credential. The app validates its environment at runtime
-and the readiness endpoint `GET /api/health` reports configuration and database status.
+---
 
-The service worker for the installable app is only registered in production builds
-(`npm run build` then `npm start`).
+## Getting started
 
-## Local Kiro companion
+1. Open the link at the top of this page.
+2. Look around. You don't need an account to see what Loopless does.
+3. When you're ready, click **Create a free account**, or **Sign in** if you already have one.
+4. If Loopless sends you a confirmation email, open the link in the **same browser** you signed up in.
 
-The companion is one file, `public/companion/loopless-companion.mjs`, served at
-`/companion/loopless-companion.mjs`. It needs Node.js 22+ and Kiro CLI, and it opens no network
-port. Setup steps are on the **Local Kiro** page in the app. Design and security rules:
-`feasibility-pwa-kiro.md` and decisions D-053 to D-057 in `decision.md`.
+---
 
-## Scripts
+## Install Loopless as an app
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript check |
-| `npm test` | Unit tests (Node's built-in test runner) |
-| `npm run check:secrets` | Scan tracked files for committed secrets |
-| `npm run check` | Lint, type check, tests and secret scan |
+You can use Loopless in its own window, like a normal program.
 
-## Layout
+- **Chrome or Edge on a computer:** click **Install app** at the top of Loopless, or the install icon in the address bar.
+- **iPhone or iPad:** open Loopless in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** open the browser menu and tap **Install app** or **Add to Home screen**.
 
-- `src/app/` Next.js routes and pages.
-- `src/components/` shared interface pieces (app shell, icons, pixel characters, install and status).
-- `src/lib/` shared server and client utilities (configuration, logging, errors, Supabase client).
-  Files ending in `.server.ts` are server-only.
-- `src/modules/` the backend modules from `architecture.md` section 4.
-- `supabase/` database migrations. See `supabase/README.md`.
-- `public/` static files, including the service worker and the Local Kiro companion.
-- `scripts/` repository tooling.
-- `.github/workflows/` CI.
+Loopless needs an internet connection. If you go offline, it shows a short message and nothing you've saved is lost.
+
+---
+
+## Two looks
+
+Switch between them with the button at the top of the screen.
+
+- **Living Halloween World:** dark, with Frankenstein as your guide.
+- **Ashes World:** light, with a human guide.
+
+---
+
+## Optional: Local Kiro
+
+Loopless doesn't use any paid AI service. If you want help with free-form tasks, you can connect **Kiro CLI** on your own computer, using your own Kiro account.
+
+- Loopless sends the job to your computer, and you approve it there before Kiro starts.
+- Kiro only sees the files you attach. It can't run programs or browse the web.
+- Loopless never sees your Kiro login.
+
+Open the **Local Kiro** page inside Loopless for step-by-step setup. Kiro setup needs a computer with Windows 11, macOS or Linux.
+
+---
+
+## Your privacy
+
+- Your files, tasks and settings are private to your account.
+- Loopless uses no advertising trackers.
+- It uses only the cookies it needs: one to keep you signed in and one to remember your look.
+- Optional memory is **off** unless you turn it on, and you can delete saved notes at any time.
+
+Read the full **Privacy notice** inside Loopless.
+
+---
+
+## Need help?
+
+- **"Something went wrong" message:** click **Try again**. You stay signed in.
+- **A confirmation link says it has expired:** sign in, or request a new link.
+- **Still stuck:** open an issue on this GitHub page and describe what happened. Never include your password.
