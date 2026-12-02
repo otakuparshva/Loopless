@@ -15,9 +15,13 @@ const csp = [
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
+  // Installable app: the service worker and manifest come from this site only.
+  "worker-src 'self'",
+  "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // Supabase and Google: "Continue with Google" leaves the site to sign in, then returns.
+  "form-action 'self' https://*.supabase.co https://accounts.google.com",
   "frame-ancestors 'none'",
 ].join("; ");
 
@@ -39,7 +43,26 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The browser must always check for a new service worker, or updates would be missed.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+      {
+        source: "/companion/:file*",
+        headers: [
+          { key: "Cache-Control", value: "no-cache" },
+          { key: "Content-Disposition", value: "attachment; filename=loopless-companion.mjs" },
+          { key: "Content-Type", value: "text/javascript; charset=utf-8" },
+        ],
+      },
+    ];
   },
 };
 

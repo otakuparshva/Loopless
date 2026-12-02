@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { createUserClient } from "@/lib/supabase/server";
+import { getKiroConnection } from "@/modules/desktop-device/service.server";
 import { requireAuth } from "@/modules/identity/auth.server";
 import { aiStatus } from "@/modules/model-gateway/router";
 import { SystemStatus } from "../../system-status";
@@ -19,6 +21,7 @@ export default async function SettingsPage() {
   const notes = (memory ?? []) as Array<{ id: string; content: string; created_at: string }>;
   const mfaEnabled = (factors?.totp ?? []).some((factor) => factor.status === "verified");
   const ai = aiStatus();
+  const kiro = await getKiroConnection();
 
   return (
     <>
@@ -82,8 +85,10 @@ export default async function SettingsPage() {
         <dl className="kv">
           <dt>AI model</dt>
           <dd>{ai.message}</dd>
-          <dt>Desktop companion</dt>
-          <dd>Not available yet. Loopless cannot access files or apps on your computer.</dd>
+          <dt>Local Kiro</dt>
+          <dd>
+            {kiro.label}. {kiro.detail} <Link href="/kiro">Manage Local Kiro</Link>
+          </dd>
           <dt>Other tools</dt>
           <dd>No external tools are connected. Agents only read files you upload.</dd>
         </dl>

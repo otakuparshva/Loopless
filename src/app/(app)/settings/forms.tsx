@@ -25,7 +25,7 @@ export function ProfileForm({ displayName, theme, memoryEnabled }: { displayName
         <legend>Appearance</legend>
         <label className="check">
           <input type="radio" name="theme" value="dark" defaultChecked={theme === "dark"} />
-          <span>Dark</span>
+          <span>Living Halloween World (dark)</span>
         </label>
         <label className="check">
           <input type="radio" name="theme" value="ashes" defaultChecked={theme === "ashes"} />

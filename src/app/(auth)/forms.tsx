@@ -3,14 +3,39 @@
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { GoogleButton } from "@/components/google-button";
 import { FormMessage, SubmitButton } from "@/components/ui";
 import { requestPasswordReset, signIn, signUp, updatePassword, verifyMfa, type FormState } from "./actions";
 
-export function SignInForm() {
+function OrDivider() {
+  return (
+    <p className="small muted" style={{ textAlign: "center", margin: "var(--space-4) 0" }}>
+      or use your email
+    </p>
+  );
+}
+
+export function SignInForm({ next = "/tasks/new", notice = null }: { next?: string; notice?: string | null }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, null);
   return (
-    <form action={action} noValidate>
+    <div>
       <h1>Sign in</h1>
+      {notice && (
+        <div className="notice notice-error" role="alert">
+          {notice}
+        </div>
+      )}
+      <GoogleButton next={next} />
+      <OrDivider />
+      <SignInEmailForm action={action} state={state} next={next} />
+    </div>
+  );
+}
+
+function SignInEmailForm({ action, state, next }: { action: (form: FormData) => void; state: FormState; next: string }) {
+  return (
+    <form action={action} noValidate>
+      <input type="hidden" name="next" value={next} />
       <FormMessage state={state} />
       <div className="field">
         <label htmlFor="email">Email</label>
@@ -34,8 +59,18 @@ export function SignInForm() {
 export function SignUpForm() {
   const [state, action] = useActionState<FormState, FormData>(signUp, null);
   return (
-    <form action={action} noValidate>
+    <div>
       <h1>Create your account</h1>
+      <GoogleButton />
+      <OrDivider />
+      <SignUpEmailForm action={action} state={state} />
+    </div>
+  );
+}
+
+function SignUpEmailForm({ action, state }: { action: (form: FormData) => void; state: FormState }) {
+  return (
+    <form action={action} noValidate>
       <FormMessage state={state} />
       <div className="field">
         <label htmlFor="email">Email</label>

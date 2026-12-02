@@ -72,7 +72,7 @@ export function aiStatus(): { connected: boolean; message: string } {
     ? {
         connected: false,
         message:
-          "No AI model is connected. Loopless can run its built-in agents, but it cannot yet read free-form requests or create agents with AI.",
+          "Loopless uses no hosted AI service. Built-in agents run on the Loopless server. For free-form work, connect Kiro CLI on your own computer under Local Kiro.",
       }
     : { connected: true, message: `${providers.length} AI provider(s) connected.` };
 }

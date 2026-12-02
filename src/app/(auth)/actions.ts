@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 
 import { getServerConfig } from "@/lib/env.server";
 import { AppError } from "@/lib/errors";
+import { safeRelativePath } from "@/lib/safe-redirect";
 import { enforceRateLimit } from "@/lib/guards.server";
 import { logger } from "@/lib/logging.server";
 import { createUserClient } from "@/lib/supabase/server";
@@ -69,8 +70,30 @@ function failure(error: unknown): FormState {
   return { ok: false, message: "Something went wrong. Please try again." };
 }
 
+/**
+ * Start "Continue with Google". Supabase handles the Google exchange and sends the user
+ * back to /auth/callback. The Google provider must be switched on in Supabase Auth.
+ */
+export async function signInWithGoogle(form: FormData): Promise<void> {
+  const next = safeRelativePath(String(form.get("next") ?? ""), "/tasks/new");
+  let url: string | null = null;
+  try {
+    await limitAttempts("oauth", null, 900, 30, 0);
+    const supabase = await createUserClient();
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${await siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
+    });
+    if (error) logger.warn("google sign-in could not start", { code: error.code });
+    else url = data.url;
+  } catch (error) {
+    logger.error("google sign-in unavailable", { error });
+  }
+  redirect(url ?? "/sign-in?oauth=unavailable");
+}
+
 export async function signIn(_prev: FormState, form: FormData): Promise<FormState> {
-  let destination = "/tasks/new";
+  let destination = safeRelativePath(String(form.get("next") ?? ""), "/tasks/new");
   try {
     const email = readEmail(form);
     await limitAttempts("sign-in", email, 900, 30, 10);

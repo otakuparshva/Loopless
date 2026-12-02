@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 
@@ -7,6 +7,18 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Loopless", template: "%s · Loopless" },
   description: "Loopless coordinates specialised agents to complete business tasks.",
+  applicationName: "Loopless",
+  appleWebApp: { capable: true, title: "Loopless", statusBarStyle: "black-translucent" },
+  icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d10" },
+    { media: "(prefers-color-scheme: light)", color: "#ebe8e3" },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

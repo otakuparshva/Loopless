@@ -2,7 +2,21 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Routes that do not require a signed-in user.
-const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/forgot-password", "/auth/", "/api/health", "/privacy"];
+// The installable-app files (manifest, service worker, icons, offline page) and the
+// companion download contain no personal data and must load for signed-out visitors.
+const PUBLIC_PREFIXES = [
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/auth/",
+  "/api/health",
+  "/privacy",
+  "/offline",
+  "/manifest.webmanifest",
+  "/sw.js",
+  "/icons/",
+  "/companion/",
+];
 
 function isPublic(pathname: string): boolean {
   return pathname === "/" || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));

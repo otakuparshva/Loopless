@@ -414,6 +414,20 @@ Do not advance to Phase 1 until Phase 0 acceptance criteria have been satisfied.
 
 **Next action:** owner creates a development Supabase project, fills `.env.local`, applies the five migrations in order, and grants the first admin with SQL. Then run the app and test the signed-in flows end to end.
 
+### Latest Session (2026-12-02, evening): new design, installable app, Local Kiro
+
+**Done:**
+- New design from the owner's mock-ups: dark "Living Halloween World" and light "Ashes World", orange accent, icon sidebar, top bar with page name, connection status, install button and world switch, pixel-art characters. Decorative scenes, mini-games and integrations in the mock-ups that have no real function were not copied.
+- Guest workspace on `/`; Google sign-in button (needs the owner to configure Google in Supabase).
+- Installable app (D-053): manifest, icons, service worker, offline page, update banner.
+- Local Kiro (D-054 to D-057): migration `20261202000500_desktop_companion.sql`, companion API routes, `/kiro` page, live job page with STOP, companion program in `public/companion/`.
+
+**Verified:** 104 of 104 unit tests, typecheck, lint, production build; 55 of 55 existing and 39 of 39 new database checks on PGlite; 17 of 19 HTTP smoke checks on the production build. The 2 failures are the companion endpoints answering "temporarily unavailable" because the new migration was not yet applied to the live Supabase project.
+
+**Not verified:** a real `kiro-cli acp` run (Kiro CLI is not installed on this machine); the exact V3 permission-request fields; Ashes World and phone screenshots.
+
+**Owner actions:** apply the companion migration in Supabase; rotate the leaked secret key; turn off Vercel Authentication for the production site; add the production URL to Supabase Auth URL settings; configure Google sign-in.
+
 ## 15. Unresolved Technical Decisions
 
 The following items remain unresolved unless a newer approved entry exists in `DECISIONS.md`.

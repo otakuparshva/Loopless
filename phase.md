@@ -607,7 +607,7 @@ The following table is the authoritative location for phase progress.
 | 6 | Orchestration Engine | Testing |
 | 7 | Tools and File Processing | In Progress (files done; no tools or MCP approved) |
 | 8 | Memory and Knowledge | In Progress (task history and memory done; RAG needs AI) |
-| 9 | Desktop Companion | Not Started |
+| 9 | Desktop Companion | In Progress (v1: pairing, Local Kiro jobs, local permission rules, STOP; native window, local apps and keyboard/mouse not started) |
 | 10 | Developer Ecosystem | Not Started |
 | 11 | Testing and Hardening | Not Started |
 | 12 | Production Deployment | Not Started |
