@@ -379,6 +379,9 @@ Do not advance to Phase 1 until Phase 0 acceptance criteria have been satisfied.
 - CI workflow `.github/workflows/ci.yml` (lint, typecheck, test, secret scan, `npm audit --audit-level=high`, build).
 - Results: 23 of 23 unit tests pass. Typecheck, lint and secret scan are clean. `npm audit` found 0 vulnerabilities. The production build succeeds. With no environment configured, `GET /api/health` returns 503 with `config: error, database: not_configured`, as designed.
 
+- Pushed to `origin/main` as commit 2202b8e. GitHub Actions CI run 46840951536 completed with conclusion `success`.
+- `design system.md` is now in the repository (owner commit 14f8048).
+
 **Not verified or not done:**
 - No Supabase project is connected: no `.env.local`, no MCP configuration, no Supabase or Vercel CLI. The database probe has never run against a real database.
 - The migration has not been applied (it needs a Supabase project and owner approval).
