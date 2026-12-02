@@ -475,18 +475,6 @@ Optional purposes must not be silently enabled.
 
 **Status:** Approved
 
-### D-051 — Supabase Session Library
-
-**Decision:** Use `@supabase/ssr`, Supabase's official package for keeping Auth sessions in HttpOnly cookies with Next.js. It is part of the approved Supabase Auth stack (D-046).
-
-**Status:** Approved (development decision recorded 2026-12-02)
-
-### D-052 — Provisional File Limit
-
-**Decision:** Uploads are limited to CSV, TXT, Markdown and JSON, at most 4 MB each and 20 files per task, to stay below Vercel's request body limit. PDF, images and audio are rejected until they can be processed.
-
-**Status:** Proposed. U-012 remains open for the final limits and retention periods.
-
 ### D-050 — AI Runtime Availability
 
 **Decision:** No external AI provider or API key is available. Loopless is built with a provider abstraction and no simulated AI responses. No AI provider, subscription or paid service may be added without the project owner's approval.
@@ -494,36 +482,6 @@ Optional purposes must not be silently enabled.
 **Status:** Approved
 
 **Open detail:** U-006 and U-007 remain TBD.
-
-### D-053 — Installable Application (PWA)
-
-**Decision:** Loopless is installable as a Progressive Web App: web manifest, generated icons, a hand-written service worker, an offline page, an update prompt and a connection indicator. No new dependency. The service worker caches only versioned build files, icons and the offline page; signed-in pages, API responses, auth and files are never cached. Offline, only the offline page is available.
-
-**Status:** Approved by the project owner, 2026-12-02. Detail: `feasibility-pwa-kiro.md`.
-
-### D-054 — Desktop Companion Connection (resolves U-018 for version 1)
-
-**Decision:** The companion is a single Node.js file using only built-in modules (`public/companion/loopless-companion.mjs`, Node 22+). It connects outbound to Loopless over HTTPS and opens no network port. Pairing uses a one-time 8-character code (10 minutes) exchanged for a revocable device token; only token hashes are stored. Requests carrying an Origin header are refused. At most 5 active computers per user. A native desktop window (Electron, Tauri) needs separate approval.
-
-**Status:** Approved by the project owner, 2026-12-02.
-
-### D-055 — Local Kiro CLI as the Only AI Runtime
-
-**Decision:** Free-form AI work runs only through each user's own Kiro CLI on their own computer, through its documented Agent Client Protocol (`kiro-cli acp --agent-engine=v3`). No hosted AI API, no Kiro API key, no Kiro Crew in version 1. Loopless and the companion never read or transmit Kiro credentials. One person's Kiro account never runs another person's jobs. D-050 remains true for hosted providers.
-
-**Status:** Approved by the project owner, 2026-12-02.
-
-### D-056 — Local Permission Rules
-
-**Decision:** The companion asks the user in its own window before each job, without which nothing runs (no interactive window means "declined"). Kiro works in a per-job folder containing only the attached files. Commands, web access and mode changes are always refused; reads are allowed only inside the folder; edits only inside the folder and only when the user allowed edits for that job; deletes, moves and unknown actions are asked about one by one. "Always allow" options are never chosen. STOP sends `session/cancel`, then ends Kiro after 10 seconds. Limitation: if a user has configured Kiro itself to trust tools automatically, Kiro may not ask the companion.
-
-**Status:** Approved by the project owner, 2026-12-02.
-
-### D-057 — Kiro Setup Exception to Terminal-Free Installation
-
-**Decision:** Installing and signing in to Kiro CLI, and running the companion, use a terminal. This is an approved, optional exception to D-025; the rest of Loopless needs no terminal. The project owner confirms Kiro / AWS terms before a public launch of the Kiro feature.
-
-**Status:** Approved by the project owner, 2026-12-02.
 
 ## 14. Unresolved Decisions
 
@@ -548,7 +506,7 @@ The following decisions must not be invented or silently finalized.
 | U-015 | CI/CD platform | CI approved (D-048); release process TBD |
 | U-016 | Browser support matrix | TBD |
 | U-017 | Performance and scalability targets | TBD |
-| U-018 | Desktop companion technology | Version 1 approved (D-054); native desktop window TBD |
+| U-018 | Desktop companion technology | TBD |
 | U-019 | Pricing and monetization | TBD |
 | U-020 | Marketplace policies | TBD |
 
