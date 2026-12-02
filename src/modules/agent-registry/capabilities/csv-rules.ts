@@ -31,13 +31,16 @@ const CALCULATIONS = [
 ] as const;
 type Calculation = (typeof CALCULATIONS)[number]["value"];
 
+const FILTER_KEYS = ["filter1", "filter2", "filter3"] as const;
+const COLUMN_KEYS = ["groupBy", "measure"] as const;
+
 /** Parse "column|operator|value". Returns null for an empty setting, a message for a bad one. */
 export function parseCondition(raw: string | undefined): Condition | null | string {
   if (raw === undefined || raw.trim() === "") return null;
   const [column = "", op = "", ...rest] = raw.split("|");
   const value = rest.join("|").trim();
   if (column.trim() === "") return "Each filter needs a column name.";
-  if (!OPERATORS.some((item) => item.value === op)) return `"${op}" is not a comparison Loopless understands.`;
+  if (!OPERATORS.some((item) => item.value === op)) return `"${op}" is not a comparison Loopless understands. Column names cannot contain the | character.`;
   const operator = op as Operator;
   if (!NO_VALUE_OPS.has(operator) && value === "") return `The filter on "${column.trim()}" needs a value.`;
   if (NUMERIC_OPS.has(operator) && parseNumber(value) === null) return `The filter on "${column.trim()}" compares numbers, so its value must be a number.`;
@@ -47,6 +50,21 @@ export function parseCondition(raw: string | undefined): Condition | null | stri
 export function describeCondition(condition: Condition): string {
   const label = OPERATORS.find((item) => item.value === condition.op)?.label ?? condition.op;
   return NO_VALUE_OPS.has(condition.op) ? `${condition.column} ${label}` : `${condition.column} ${label} ${condition.value}`;
+}
+
+/**
+ * Column names and text comparisons ignore upper and lower case, so the stored settings are
+ * lower-cased. Two agents that behave the same then also look the same to the
+ * no-duplicate rule.
+ */
+export function canonicalRules(config: Record<string, string>): Record<string, string> {
+  const output: Record<string, string> = { ...config };
+  for (const key of FILTER_KEYS) {
+    const parsed = parseCondition(config[key]);
+    if (parsed !== null && typeof parsed !== "string") output[key] = `${parsed.column.toLowerCase()}|${parsed.op}|${parsed.value.toLowerCase()}`;
+  }
+  for (const key of COLUMN_KEYS) if (config[key]) output[key] = config[key].trim().toLowerCase();
+  return output;
 }
 
 function findColumn(table: Table, name: string): number {
@@ -60,9 +78,13 @@ function matches(cell: string, condition: Condition): boolean {
   const text = cell.trim();
   switch (condition.op) {
     case "eq":
-      return text.toLowerCase() === condition.value.toLowerCase();
-    case "ne":
-      return text.toLowerCase() !== condition.value.toLowerCase();
+    case "ne": {
+      // Numbers compare by value, so "100" matches "100.00" and "1,000" matches "1000".
+      const left = parseNumber(text);
+      const right = parseNumber(condition.value);
+      const same = left !== null && right !== null ? left === right : text.toLowerCase() === condition.value.toLowerCase();
+      return condition.op === "eq" ? same : !same;
+    }
     case "contains":
       return text.toLowerCase().includes(condition.value.toLowerCase());
     case "empty":
@@ -81,16 +103,38 @@ function matches(cell: string, condition: Condition): boolean {
   }
 }
 
-function calculate(values: number[], calculation: Calculation, rowCount: number): number {
+/** Null means "no numbers to calculate with", which is shown as n/a, never as 0. */
+function calculate(values: number[], calculation: Calculation, rowCount: number): number | null {
   if (calculation === "count") return rowCount;
-  if (values.length === 0) return 0;
+  if (values.length === 0) return null;
   if (calculation === "sum") return preciseSum(values);
   if (calculation === "average") return preciseSum(values) / values.length;
-  if (calculation === "min") return Math.min(...values);
-  return Math.max(...values);
+  // A loop, not Math.min(...values): spreading 100,000+ values exceeds the call stack.
+  let result = values[0] ?? 0;
+  for (const value of values) {
+    if (calculation === "min" ? value < result : value > result) result = value;
+  }
+  return result;
 }
 
-const FILTER_KEYS = ["filter1", "filter2", "filter3"] as const;
+/** Second, independent way of calculating, used to check the result. Plain loops, reverse order. */
+function recalculate(values: number[], calculation: Calculation, rowCount: number): number | null {
+  if (calculation === "count") {
+    let count = 0;
+    for (let i = rowCount; i > 0; i -= 1) count += 1;
+    return count;
+  }
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  if (calculation === "min") return sorted[0] ?? null;
+  if (calculation === "max") return sorted[sorted.length - 1] ?? null;
+  let sum = 0;
+  for (let i = values.length - 1; i >= 0; i -= 1) sum += values[i] ?? 0;
+  return calculation === "sum" ? sum : sum / values.length;
+}
+
+const display = (value: number | null) => (value === null ? "n/a" : formatNumber(value));
+const agrees = (a: number | null, b: number | null) => (a === null || b === null ? a === b : nearlyEqual(a, b));
 
 export const csvRules: Capability = {
   key: "csv.rules",
@@ -127,12 +171,14 @@ export const csvRules: Capability = {
     },
     { key: "limit", label: "Show at most", help: "Optional number of result rows, 1 to 1000. Default 100.", maxLength: 4 },
   ],
-  keywords: ["filter", "group", "rules", "per", "by", "where", "breakdown", "total by", "custom"],
+  keywords: ["filter", "group", "grouped", "rules", "where", "breakdown", "segment"],
+  canonicalConfig: canonicalRules,
   validateConfig(config) {
     for (const key of FILTER_KEYS) {
       const parsed = parseCondition(config[key]);
       if (typeof parsed === "string") return parsed;
     }
+    for (const key of COLUMN_KEYS) if (config[key]?.includes("|")) return "Column names cannot contain the | character.";
     const calculation = config.calculation ?? "count";
     if (!CALCULATIONS.some((item) => item.value === calculation)) return "Choose a calculation.";
     if (calculation !== "count" && !config.measure) return "Choose the number column to calculate.";
@@ -159,26 +205,20 @@ export const csvRules: Capability = {
     const limit = config.limit ? Number(config.limit) : 100;
 
     const kept = table.rows.filter((row) => conditions.every((condition, i) => matches(row[filterColumns[i] ?? -1] ?? "", condition)));
-    const excluded = table.rows.length - kept.length;
-    const checks: VerificationCheck[] = [
-      {
-        name: "Every row was either kept or left out",
-        passed: kept.length + excluded === table.rows.length,
-        detail: `${kept.length} kept + ${excluded} left out = ${table.rows.length} rows.`,
-      },
-    ];
-    const warnings: string[] = [];
+    const numbersOf = (rows: string[][]) => (measureIndex === -1 ? [] : rows.map((row) => parseNumber(row[measureIndex] ?? "")).filter((value): value is number => value !== null));
 
-    let skippedValues = 0;
-    const numbersOf = (rows: string[][]) =>
-      rows.flatMap((row) => {
-        const value = parseNumber(row[measureIndex] ?? "");
-        if (value === null) {
-          skippedValues += 1;
-          return [];
-        }
-        return [value];
-      });
+    const checks: VerificationCheck[] = [];
+    const warnings: string[] = [];
+    if (kept.length === 0) warnings.push("No rows matched the filters, so there is nothing to calculate.");
+    if (measureIndex !== -1) {
+      const blanks = kept.length - numbersOf(kept).length;
+      const measureName = table.header[measureIndex] ?? "";
+      if (blanks > 0) warnings.push(`${blanks} matching rows have no number in ${measureName} and were left out of the calculation.`);
+    }
+    const skippedByNumberFilter = conditions.filter((condition) => NUMERIC_OPS.has(condition.op)).length > 0
+      ? table.rows.filter((row) => conditions.some((condition, i) => NUMERIC_OPS.has(condition.op) && parseNumber(row[filterColumns[i] ?? -1] ?? "") === null)).length
+      : 0;
+    if (skippedByNumberFilter > 0) warnings.push(`${skippedByNumberFilter} rows have no number in a column a filter compares as a number, so they were left out.`);
 
     const calcLabel = CALCULATIONS.find((item) => item.value === calculation)?.label ?? calculation;
     const measureName = measureIndex === -1 ? "" : (table.header[measureIndex] ?? "");
@@ -199,20 +239,36 @@ export const csvRules: Capability = {
     let summary: string;
     let data: Record<string, unknown>;
     if (groupIndex === -1) {
-      const values = measureIndex === -1 ? [] : numbersOf(kept);
+      const values = numbersOf(kept);
       const result = calculate(values, calculation, kept.length);
-      report.push({ type: "table", columns: [resultLabel], rows: [[formatNumber(result)]] });
-      summary = `${resultLabel}: ${formatNumber(result)} across ${kept.length} matching rows.`;
+      const second = recalculate(values, calculation, kept.length);
+      checks.push({ name: `${resultLabel} recalculated a second way`, passed: agrees(result, second), detail: `Both methods give ${display(result)}.` });
+      report.push({ type: "table", columns: [resultLabel], rows: [[display(result)]] });
+      summary = `${resultLabel}: ${display(result)} across ${kept.length} matching rows.`;
       data = { matched: kept.length, result };
     } else {
       const groups = new Map<string, string[][]>();
       for (const row of kept) {
         const name = (row[groupIndex] ?? "").trim() || "(empty)";
-        groups.set(name, [...(groups.get(name) ?? []), row]);
+        const rows = groups.get(name);
+        if (rows) rows.push(row);
+        else groups.set(name, [row]);
       }
-      let results = [...groups.entries()].map(([name, rows]) => ({ name, rows: rows.length, value: calculate(measureIndex === -1 ? [] : numbersOf(rows), calculation, rows.length) }));
+      let results = [...groups.entries()].map(([name, rows]) => {
+        const values = numbersOf(rows);
+        return { name, rows: rows.length, value: calculate(values, calculation, rows.length), check: recalculate(values, calculation, rows.length) };
+      });
+      const mismatched = results.filter((item) => !agrees(item.value, item.check)).length;
+      checks.push({ name: `Every group's ${resultLabel.toLowerCase()} recalculated a second way`, passed: mismatched === 0, detail: mismatched === 0 ? `All ${results.length} groups agree.` : `${mismatched} groups differ.` });
+      if (calculation === "sum" || calculation === "count") {
+        const overall = calculation === "sum" ? recalculate(numbersOf(kept), "sum", kept.length) : kept.length;
+        const ofGroups = preciseSum(results.map((item) => item.value ?? 0));
+        checks.push({ name: `Groups add up to the ${calculation === "sum" ? "overall total" : "matching rows"}`, passed: agrees(overall ?? 0, ofGroups), detail: `Overall ${display(overall ?? 0)}.` });
+      }
       const sort = config.sort ?? "desc";
-      results.sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : sort === "asc" ? a.value - b.value || a.name.localeCompare(b.name) : b.value - a.value || a.name.localeCompare(b.name)));
+      // Groups without numbers (n/a) always go last.
+      const valueOf = (item: { value: number | null }) => item.value ?? (sort === "asc" ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY);
+      results.sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : sort === "asc" ? valueOf(a) - valueOf(b) || a.name.localeCompare(b.name) : valueOf(b) - valueOf(a) || a.name.localeCompare(b.name)));
       const total = results.length;
       if (results.length > limit) {
         warnings.push(`Showing ${limit} of ${results.length} groups.`);
@@ -221,22 +277,10 @@ export const csvRules: Capability = {
       report.push({
         type: "table",
         columns: [table.header[groupIndex] ?? "Group", "Rows", ...(calculation === "count" ? [] : [resultLabel])],
-        rows: results.map((item) => [item.name, String(item.rows), ...(calculation === "count" ? [] : [formatNumber(item.value)])]),
+        rows: results.map((item) => [item.name, String(item.rows), ...(calculation === "count" ? [] : [display(item.value)])]),
       });
-      const groupedRows = [...groups.values()].reduce((sum, rows) => sum + rows.length, 0);
-      checks.push({ name: "Group sizes add up to the matching rows", passed: groupedRows === kept.length, detail: `${groupedRows} rows across ${total} groups.` });
-      if (calculation === "sum") {
-        const overall = preciseSum(numbersOf(kept));
-        const ofGroups = preciseSum([...groups.values()].map((rows) => calculate(numbersOf(rows), "sum", rows.length)));
-        checks.push({ name: "Group totals add up to the overall total", passed: nearlyEqual(overall, ofGroups), detail: `Overall total ${formatNumber(overall)}.` });
-      }
       summary = `${total} groups by ${table.header[groupIndex]} from ${kept.length} matching rows.`;
-      data = { matched: kept.length, groups: results };
-    }
-    // numbersOf may run more than once over the same rows for checks; report each blank once.
-    if (skippedValues > 0 && measureIndex !== -1) {
-      const blanks = kept.filter((row) => parseNumber(row[measureIndex] ?? "") === null).length;
-      if (blanks > 0) warnings.push(`${blanks} matching rows have no number in ${measureName} and were left out of the calculation.`);
+      data = { matched: kept.length, groups: results.map(({ name, rows, value }) => ({ name, rows, value })) };
     }
     return { summary, report, checks, warnings, data };
   },

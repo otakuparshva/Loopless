@@ -81,7 +81,8 @@ export async function createAgent(context: AuthContext, input: CreateAgentInput)
     }
     config[key] = value;
   }
-  const normalised = normaliseConfig(config);
+  const cleaned = normaliseConfig(config);
+  const normalised = normaliseConfig(capability.canonicalConfig ? capability.canonicalConfig(cleaned) : cleaned);
   for (const field of capability.configFields) {
     if (field.required && !normalised[field.key]) throw new AppError("BAD_REQUEST", `${field.label} is required.`);
   }

@@ -49,6 +49,8 @@ export type Capability = {
   builder?: boolean;
   /** Checks a configuration before an agent is saved. Returns a message for the user, or null. */
   validateConfig?: (config: Record<string, string>) => string | null;
+  /** Rewrites settings that behave the same into one form (for example, letter case) before saving. */
+  canonicalConfig?: (config: Record<string, string>) => Record<string, string>;
   run: (files: InputFile[], config: Record<string, string>) => CapabilityResult;
 };
 

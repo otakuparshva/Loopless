@@ -12,7 +12,8 @@ Loopless helps you get everyday business work done. You describe what you need, 
 - **Compare two periods.** Upload two spreadsheets, for example May and June sales, and see what was added, removed or changed.
 - **Get an overview of a document.** See the length, the headings and the most-used words in a text or Markdown file.
 - **Check a JSON file.** Find out whether it is valid and how it is structured.
-- **Save your own agents and workflows.** Keep agents with your own settings, and save a set of agents you use often so you can reuse it with one click.
+- **Build your own agents.** Choose the rules yourself, for example *"total of Amount per Region, only rows where Status is Paid"*. Loopless saves the agent so you can use it in any task.
+- **Save workflows.** Save a set of agents you use often and reuse it with one click.
 - **Download your results** as a report.
 
 Loopless works with **CSV, TXT, Markdown and JSON** files, up to 4 MB each.
@@ -25,7 +26,7 @@ Loopless works with **CSV, TXT, Markdown and JSON** files, up to 4 MB each.
 2. **Attach your files.**
 3. **Choose your agents.** Loopless suggests agents that match your words and files.
 4. **Review the plan.** Loopless shows which agent does each step and which files it reads. Nothing runs until you approve it.
-5. **Get your results.** Read them on screen or download them. Every result comes with checks that confirm the numbers add up.
+5. **Get your results.** Read them on screen or download them. Results show the checks Loopless ran on them, such as working out a total a second way.
 
 You can press **STOP** at any time.
 
@@ -63,13 +64,13 @@ Switch between them with the button at the top of the screen.
 
 ## Optional: Local Kiro
 
-Loopless doesn't use any paid AI service. If you want help with free-form tasks, you can connect **Kiro CLI** on your own computer, using your own Kiro account.
+Loopless doesn't connect to any online AI service. If you want help with free-form tasks, you can connect **Kiro CLI** on your own computer, using your own Kiro account.
 
 - Loopless sends the job to your computer, and you approve it there before Kiro starts.
-- Kiro only sees the files you attach. It can't run programs or browse the web.
+- Kiro works in a separate folder that holds only the files you attach. The Loopless companion refuses Kiro's requests to run programs or use the web.
 - Loopless never sees your Kiro login.
 
-Open the **Local Kiro** page inside Loopless for step-by-step setup. Kiro setup needs a computer with Windows 11, macOS or Linux.
+Open the **Local Kiro** page inside Loopless for step-by-step setup. You need a computer with Windows 11, macOS or Linux, the free **Node.js** program (version 22 or newer), and Kiro CLI.
 
 ---
 
@@ -77,7 +78,7 @@ Open the **Local Kiro** page inside Loopless for step-by-step setup. Kiro setup 
 
 - Your files, tasks and settings are private to your account.
 - Loopless uses no advertising trackers.
-- It uses only the cookies it needs: one to keep you signed in and one to remember your look.
+- It uses only essential cookies: to keep you signed in and to remember your chosen look.
 - Optional memory is **off** unless you turn it on, and you can delete saved notes at any time.
 
 Read the full **Privacy notice** inside Loopless.

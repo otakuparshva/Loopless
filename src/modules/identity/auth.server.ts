@@ -99,7 +99,8 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
     supabase.from("platform_roles").select("role").eq("user_id", user.id),
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
-  if (membershipResult.error || rolesResult.error) throw new AppError("DATABASE_UNAVAILABLE", UNAVAILABLE);
+  // A failed two-step check must not be read as "no second step needed" (fail closed).
+  if (membershipResult.error || rolesResult.error || aalResult.error) throw new AppError("DATABASE_UNAVAILABLE", UNAVAILABLE);
   if (membershipResult.data === null) {
     // Inconsistent data, not a sign-in problem: report it instead of looping through sign-in.
     logger.error("profile points to a workspace without membership");

@@ -37,7 +37,7 @@ describe("public routes", () => {
   });
 
   it("protects the workspace", () => {
-    for (const path of ["/tasks", "/tasks/new", "/kiro", "/settings", "/agents", "/files", "/workflows", "/admin", "/reset-password"]) {
+    for (const path of ["/tasks", "/tasks/new", "/kiro", "/settings", "/agents", "/files", "/workflows", "/admin", "/reset-password", "/sign-install", "/privacy-export", "/sw.jsx"]) {
       assert.equal(isPublic(path), false, path);
     }
   });

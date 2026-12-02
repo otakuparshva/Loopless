@@ -24,7 +24,10 @@ function ConditionField({ field, operators }: { field: CapabilityOption["fields"
   const [op, setOp] = useState("eq");
   const [value, setValue] = useState("");
   const needsValue = op !== "empty" && op !== "notempty";
-  const combined = column.trim() === "" ? "" : `${column.trim()}|${op}|${needsValue ? value.trim() : ""}`;
+  // A value without a column is sent anyway, so the server explains what is missing
+  // instead of silently saving the agent without this filter.
+  const typedValue = needsValue && value.trim() !== "";
+  const combined = column.trim() === "" && !typedValue ? "" : `${column.trim()}|${op}|${needsValue ? value.trim() : ""}`;
   return (
     <fieldset style={{ marginBottom: "var(--space-3)" }}>
       <legend>{field.label}</legend>

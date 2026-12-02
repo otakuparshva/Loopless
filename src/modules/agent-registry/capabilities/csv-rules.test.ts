@@ -24,7 +24,8 @@ describe("csv.rules", () => {
         ["North", 2, 1350.5],
         ["South", 1, 40],
         ["West", 1, 10],
-        ["East", 1, 0],
+        // No numbers in this group: shown as n/a, never as a misleading 0, and sorted last.
+        ["East", 1, null],
       ],
     );
     assert.ok(result.checks.every((check) => check.passed), JSON.stringify(result.checks));
@@ -51,6 +52,32 @@ describe("csv.rules", () => {
     assert.match(csvRules.validateConfig?.({ filter1: "Amount|gt|lots" }) ?? "", /must be a number/);
     assert.match(csvRules.validateConfig?.({ filter1: "Status|eq|Paid", limit: "5000" }) ?? "", /1 to 1000/);
     assert.equal(csvRules.validateConfig?.({ filter1: "Status|eq|Paid" }), null);
+  });
+
+  it("handles 200,000 rows in one group quickly, and lowest/highest without overflowing", () => {
+    const rows = Array.from({ length: 200_000 }, (_, i) => `North,${i}`).join("\n");
+    const big = { name: "big.csv", kind: "csv" as const, text: `Region,Amount\n${rows}\n` };
+    const started = Date.now();
+    const max = csvRules.run([big], { groupBy: "Region", calculation: "max", measure: "Amount" });
+    const min = csvRules.run([big], { filter1: "Amount|gte|0", calculation: "min", measure: "Amount" });
+    assert.equal((max.data.groups as Array<{ value: number }>)[0]?.value, 199_999);
+    assert.equal(min.data.result, 0);
+    assert.ok(Date.now() - started < 5000, `took ${Date.now() - started} ms`);
+  });
+
+  it("shows n/a instead of 0 when no numbers match", () => {
+    const result = csvRules.run([SALES], { filter1: "Region|eq|Nowhere", calculation: "average", measure: "Amount" });
+    assert.equal(result.data.result, null);
+    assert.ok(result.warnings.some((warning) => warning.includes("No rows matched")));
+  });
+
+  it("compares numbers by value", () => {
+    const result = csvRules.run([SALES], { filter1: "Amount|eq|1250.50" });
+    assert.equal(result.data.result, 1);
+  });
+
+  it("stores settings that behave the same in one form, so duplicates are caught", () => {
+    assert.deepEqual(csvRules.canonicalConfig?.({ filter1: "Status|eq|Paid", groupBy: "Region", measure: "Amount", calculation: "sum" }), csvRules.canonicalConfig?.({ filter1: "status|eq|PAID", groupBy: "region", measure: "AMOUNT", calculation: "sum" }));
   });
 
   it("parses filters", () => {

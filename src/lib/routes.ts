@@ -17,6 +17,8 @@ const PUBLIC_PREFIXES = [
   "/companion/",
 ];
 
+/** A path matches a prefix exactly or as a parent folder, so "/sign-in" never matches "/sign-install". */
 export function isPublic(pathname: string): boolean {
-  return pathname === "/" || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  if (pathname === "/") return true;
+  return PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix.endsWith("/") ? prefix : `${prefix}/`));
 }
