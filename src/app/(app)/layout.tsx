@@ -19,6 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     { href: "/tasks/new", label: "New Task", icon: "plusCircle" },
     { href: "/tasks", label: "History", icon: "history" },
     { href: "/kiro", label: "Local Kiro", icon: "sparkle" },
+    { href: "/plugins", label: "Plugins", icon: "workflow" },
     { href: "/workflows", label: "Workflows", icon: "workflow" },
     { href: "/agents", label: "Agents", icon: "bot" },
     { href: "/files", label: "Files", icon: "file" },

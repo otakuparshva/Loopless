@@ -11,6 +11,7 @@ const PAGE_NAMES: Array<[string, string]> = [
   ["/tasks", "History"],
   ["/kiro/jobs/", "Kiro job"],
   ["/kiro", "Local Kiro"],
+  ["/plugins", "Plugins"],
   ["/agents/new", "Create Agent"],
   ["/agents", "Agents"],
   ["/workflows", "Workflows"],

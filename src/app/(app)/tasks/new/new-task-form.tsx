@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 
 import { Icon } from "@/components/icons";
+import { MentionTextarea, type MentionOption } from "@/components/mention-textarea";
 import { Sprite, spriteForCapability } from "@/components/sprites";
+import { KIRO_AGENTS, mentionedHandles, mentionedKiroAgents } from "@/modules/kiro-agents/catalog";
+import { createKiroJobAction, type JobFormState } from "../../kiro/actions";
 import { FormMessage, SubmitButton } from "@/components/ui";
 import { describeUpload, uploadEach } from "@/components/upload";
 import type { FileKind } from "@/modules/agent-registry/capabilities/types";
@@ -12,7 +15,7 @@ import { suggestAgents } from "@/modules/agent-registry/suggest";
 import { createTaskAction, type FormState } from "../../actions";
 import { TASK_EXAMPLES } from "./examples";
 
-export type ComposerAgent = { id: string; name: string; purpose: string; capability: string; isPrebuilt: boolean; inputHelp: string };
+export type ComposerAgent = { id: string; slug: string; name: string; purpose: string; capability: string; isPrebuilt: boolean; inputHelp: string };
 export type ComposerFile = { id: string; name: string; kind: FileKind };
 export type ComposerWorkflow = { id: string; name: string; agentIds: string[] };
 
@@ -38,7 +41,8 @@ export function NewTaskForm({
   initialWorkflowId: string | null;
   kiro: { state: string; label: string; detail: string };
 }) {
-  const [state, action] = useActionState<FormState, FormData>(createTaskAction, null);
+  const [taskState, taskAction] = useActionState<FormState, FormData>(createTaskAction, null);
+  const [kiroState, kiroAction] = useActionState<JobFormState, FormData>(createKiroJobAction, null);
   const initialWorkflow = workflows.find((workflow) => workflow.id === initialWorkflowId) ?? null;
   const [request, setRequest] = useState("");
   const [title, setTitle] = useState("");
@@ -84,7 +88,43 @@ export function NewTaskForm({
     }
   }, []);
 
-  const missing = request.trim() === "" ? "Describe what you need done." : agentIds.length === 0 ? "Add at least one agent below to prepare a plan." : null;
+  const mentionOptions = useMemo<MentionOption[]>(
+    () => [
+      ...agents.map((agent) => ({ handle: agent.slug, name: agent.name, description: agent.purpose, group: agent.isPrebuilt ? "Built in" : "Your agent" })),
+      ...KIRO_AGENTS.map((agent) => ({ handle: agent.handle, name: agent.name, description: agent.description, group: `Kiro · ${agent.category}` })),
+    ],
+    [agents],
+  );
+  const agentBySlug = useMemo(() => new Map(agents.map((agent) => [agent.slug, agent])), [agents]);
+  const kiroMentioned = mentionedKiroAgents(request);
+  const builtInMentioned = mentionedHandles(request).filter((handle) => agentBySlug.has(handle));
+  const kiroMode = kiroMentioned.length > 0;
+  const kiroReady = kiro.state !== "not_connected";
+
+  // An @mention of a built-in agent adds it as a step, in the order it was mentioned.
+  const onRequestChange = (text: string) => {
+    setRequest(text);
+    const ids = mentionedHandles(text)
+      .map((handle) => agentBySlug.get(handle)?.id)
+      .filter((id): id is string => id !== undefined);
+    if (ids.length > 0) {
+      setWorkflowId(null);
+      setAgentIds((current) => [...current, ...ids.filter((id) => !current.includes(id))].slice(0, 10));
+    }
+  };
+
+  const missing =
+    request.trim() === ""
+      ? "Describe what you need done. Type @ to choose agents."
+      : kiroMode && builtInMentioned.length > 0
+        ? "Mention either Kiro agents or built-in agents in one request, not both."
+        : kiroMode && !kiroReady
+          ? "Kiro agents run on your own computer. Connect Local Kiro first."
+          : !kiroMode && agentIds.length === 0
+            ? "Type @ and choose at least one agent."
+            : null;
+  const state = kiroMode ? kiroState : taskState;
+  const action = kiroMode ? kiroAction : taskAction;
 
   return (
     <>
@@ -99,20 +139,19 @@ export function NewTaskForm({
           </div>
           <FormMessage state={state} />
           <div className="composer">
-            <label htmlFor="request" className="visually-hidden">
-              What do you need done?
-            </label>
-            <textarea
+            <MentionTextarea
               id="request"
               name="request"
+              label="What do you need done? Type @ to choose agents."
               required
               maxLength={4000}
               value={request}
-              onChange={(event) => setRequest(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && missing === null) event.currentTarget.form?.requestSubmit();
+              onChange={onRequestChange}
+              options={mentionOptions}
+              onSubmitShortcut={() => {
+                if (missing === null) (document.getElementById("request") as HTMLTextAreaElement | null)?.form?.requestSubmit();
               }}
-              placeholder="For example: Compare May and June sales and show which products changed the most."
+              placeholder="Type @ to pick agents. For example: @sales-analyst which products grew fastest this quarter?"
             />
             <div className="composer-bar">
               <a className="btn btn-sm" href="#upload">
@@ -120,10 +159,13 @@ export function NewTaskForm({
               </a>
               <span className="hint">
                 {fileIds.length > 0 ? `${fileIds.length} file${fileIds.length === 1 ? "" : "s"} attached · ` : ""}
-                {agentIds.length} agent{agentIds.length === 1 ? "" : "s"} chosen · Ctrl + Enter to submit
+                {kiroMode
+                  ? `Kiro team: ${kiroMentioned.map((agent) => agent.name).join(", ")}`
+                  : `${agentIds.length} agent${agentIds.length === 1 ? "" : "s"} chosen`}{" "}
+                · Type @ for agents · Ctrl + Enter to submit
               </span>
-              <SubmitButton pendingLabel="Preparing plan…" disabled={missing !== null}>
-                <Icon name="send" size={16} /> Prepare plan
+              <SubmitButton pendingLabel={kiroMode ? "Sending…" : "Preparing plan…"} disabled={missing !== null}>
+                <Icon name="send" size={16} /> {kiroMode ? "Send to my Kiro" : "Prepare plan"}
               </SubmitButton>
             </div>
           </div>
@@ -143,12 +185,37 @@ export function NewTaskForm({
         </section>
 
         <div className={`notice ${kiro.state === "ready" ? "notice-success" : "notice-info"}`} role="note">
-          <strong>Local Kiro: {kiro.label}.</strong> {kiro.detail} Built-in agents below run on the Loopless server and match your words to agents by keywords, not AI.{" "}
-          <Link href="/kiro">Open Local Kiro</Link>
+          <strong>Local Kiro: {kiro.label}.</strong> {kiro.detail} Kiro agents (marked Kiro in the @ list) understand plain-English requests and run on your own computer with your
+          Kiro account. Built-in agents run on the Loopless server and follow fixed rules. <Link href="/kiro">Open Local Kiro</Link>
         </div>
 
+        {kiroMode && (
+          <section className="panel" aria-labelledby="kiro-heading">
+            <h2 id="kiro-heading">Your Kiro team</h2>
+            <ul className="list">
+              {kiroMentioned.map((agent) => (
+                <li key={agent.handle}>
+                  <div className="grow">
+                    <strong>@{agent.handle}</strong> {agent.name}
+                    <div className="small muted">{agent.description}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <label className="check" style={{ marginTop: "var(--space-3)" }}>
+              <input type="checkbox" name="allowEdits" />
+              <span>
+                Let Kiro create files in the job folder
+                <span className="hint" style={{ display: "block" }}>
+                  Off: Kiro only reads your attached files and answers. You approve the job on your computer before it starts.
+                </span>
+              </span>
+            </label>
+          </section>
+        )}
+
         <div className="grid-2" style={{ alignItems: "start" }}>
-          <section className="panel" aria-labelledby="agents-heading" style={{ marginBottom: 0 }}>
+          <section className="panel" aria-labelledby="agents-heading" style={{ marginBottom: 0 }} hidden={kiroMode}>
             <h2 id="agents-heading">Agents that will do the work</h2>
             {workflows.length > 0 && (
               <div className="field">
@@ -189,7 +256,7 @@ export function NewTaskForm({
                           <strong>{agent.name}</strong>
                           <div className="small muted">{suggestion.reasons.join(". ")}.</div>
                         </div>
-                        <button type="button" className="btn btn-sm" onClick={() => addAgent(agent.id)}>
+                        <button type="button" className="btn btn-sm" onClick={() => (request.includes(`@${agent.slug}`) ? addAgent(agent.id) : onRequestChange(`${request.trimEnd()} @${agent.slug} `))}>
                           Add {agent.name}
                         </button>
                       </li>
@@ -199,28 +266,9 @@ export function NewTaskForm({
               </div>
             )}
 
-            <div className="field">
-              <label htmlFor="add-agent">Add any agent</label>
-              <select
-                id="add-agent"
-                value=""
-                onChange={(event) => {
-                  if (event.target.value) addAgent(event.target.value);
-                }}
-              >
-                <option value="">Choose an agent…</option>
-                {agents.map((agent) => (
-                  <option key={agent.id} value={agent.id}>
-                    {agent.name}
-                    {agent.isPrebuilt ? "" : " (yours)"}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {agentIds.length === 0 ? (
               <p className="small muted" style={{ margin: 0 }}>
-                No agents chosen yet.
+                No agents chosen yet. Type @ in the request box, for example @spreadsheet-summary.
               </p>
             ) : (
               <ol className="steps" aria-label="Planned steps">

@@ -5,6 +5,7 @@ import { Sprite, spriteForCapability } from "@/components/sprites";
 import { getCapability } from "@/modules/agent-registry/capabilities";
 import { describeConfig } from "@/modules/agent-registry/dedup";
 import { listAgents } from "@/modules/agent-registry/service.server";
+import { KIRO_AGENTS } from "@/modules/kiro-agents/catalog";
 import { archiveAgentAction } from "../actions";
 
 export const metadata: Metadata = { title: "Agents" };
@@ -77,6 +78,26 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
             </article>
           );
         })}
+      </div>
+
+      <h2>Kiro business team ({KIRO_AGENTS.length} agents)</h2>
+      <p className="small muted">
+        These agents understand plain-English requests. They run on your own computer through <Link href="/kiro">Local Kiro</Link>. Mention one in a task with @, for example
+        @sales-analyst.
+      </p>
+      <div className="card-grid">
+        {KIRO_AGENTS.map((agent) => (
+          <article key={agent.handle} className="card">
+            <p className="eyebrow">{agent.category} · Kiro</p>
+            <h3>{agent.name}</h3>
+            <p className="small" style={{ margin: 0 }}>
+              {agent.description}
+            </p>
+            <div className="card-foot">
+              <span className="mono">@{agent.handle}</span>
+            </div>
+          </article>
+        ))}
       </div>
 
       <h2>Your agents</h2>

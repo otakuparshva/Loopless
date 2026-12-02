@@ -39,7 +39,8 @@ export async function createKiroJobAction(_prev: JobFormState, form: FormData): 
   let jobId: string;
   try {
     const context = await requireAuth();
-    const prompt = textField(form, "prompt", { min: 1, max: 4000, label: "The instructions for Kiro" });
+    // The New Task box sends "request"; the Local Kiro page sends "prompt".
+    const prompt = textField(form, form.has("prompt") ? "prompt" : "request", { min: 1, max: 4000, label: "The instructions for Kiro" });
     const titleInput = textField(form, "title", { max: 120, label: "The title" });
     const title = titleInput || prompt.replace(/\s+/g, " ").slice(0, 80);
     const fileIds = form.getAll("fileId").map((value) => assertUuid(value, "file"));

@@ -14,6 +14,7 @@ export default async function NewTaskPage({ searchParams }: { searchParams: Prom
     <NewTaskForm
       agents={agents.map((agent) => ({
         id: agent.id,
+        slug: agent.slug,
         name: agent.name,
         purpose: agent.purpose,
         capability: agent.capability,

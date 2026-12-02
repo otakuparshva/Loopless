@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin.server";
 import { createUserClient } from "@/lib/supabase/server";
 import { recordAudit } from "@/modules/audit/audit.server";
 import type { AuthContext } from "@/modules/identity/auth.server";
+import { agentBriefing, mentionedKiroAgents } from "@/modules/kiro-agents/catalog";
 import {
   PAIRING_TTL_MS,
   cleanDeviceName,
@@ -235,6 +236,9 @@ export type ClaimedJob = {
   id: string;
   title: string;
   prompt: string;
+  /** Role instructions for the @agents the request mentions. Empty when none. */
+  briefing: string;
+  agents: Array<{ handle: string; name: string }>;
   allowEdits: boolean;
   files: Array<{ name: string; kind: string; sizeBytes: number; url: string }>;
 };
@@ -260,7 +264,16 @@ export async function claimJob(device: DeviceIdentity): Promise<ClaimedJob | nul
       if (signed?.signedUrl) files.push({ name: file.original_name, kind: file.kind, sizeBytes: file.size_bytes, url: signed.signedUrl });
     }
   }
-  return { id: row.job_id, title: row.job_title, prompt: row.job_prompt, allowEdits: row.job_allow_edits, files };
+  const team = mentionedKiroAgents(row.job_prompt);
+  return {
+    id: row.job_id,
+    title: row.job_title,
+    prompt: row.job_prompt,
+    briefing: agentBriefing(team),
+    agents: team.map((item) => ({ handle: item.handle, name: item.name })),
+    allowEdits: row.job_allow_edits,
+    files,
+  };
 }
 
 export async function reportJob(device: DeviceIdentity, jobId: string, report: JobReport): Promise<{ cancelRequested: boolean }> {

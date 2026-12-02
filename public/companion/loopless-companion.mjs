@@ -372,7 +372,7 @@ let activeJob = null;
 
 /**
  * @param {Config} config
- * @param {{ id: string; title: string; prompt: string; allowEdits: boolean; files: Array<{ name: string; kind: string; sizeBytes: number; url: string }> }} job
+ * @param {{ id: string; title: string; prompt: string; briefing?: string; agents?: Array<{ handle: string; name: string }>; allowEdits: boolean; files: Array<{ name: string; kind: string; sizeBytes: number; url: string }> }} job
  */
 async function runJob(config, job) {
   let outputLength = 0;
@@ -420,6 +420,7 @@ async function runJob(config, job) {
   say("------------------------------------------------------------------");
   say(job.prompt);
   say("------------------------------------------------------------------");
+  say(`Agents: ${job.agents?.length ? job.agents.map((item) => `${item.name} (@${item.handle})`).join(", ") : "Kiro's default agent"}`);
   say(`Files: ${job.files.length === 0 ? "none" : job.files.map((file) => file.name).join(", ")}`);
   say(`Kiro may: read the files above${job.allowEdits ? ", and create or change files in the job folder" : " (read only)"}.`);
   say("Kiro may NOT: run commands, use the web, or touch anything outside the job folder.");
@@ -551,7 +552,8 @@ async function runJob(config, job) {
       sessionId = session?.sessionId ?? null;
       if (!sessionId) throw new Error("Kiro did not start a session.");
       const names = [...taken];
-      const text = `${job.prompt}\n\n${names.length > 0 ? `The files for this task are in the current folder: ${names.join(", ")}.` : "No files were attached."} Work only inside the current folder.`;
+      const role = typeof job.briefing === "string" && job.briefing.trim() !== "" ? `${job.briefing.slice(0, 12_000)}\n\nRequest:\n` : "";
+      const text = `${role}${job.prompt}\n\n${names.length > 0 ? `The files for this task are in the current folder: ${names.join(", ")}.` : "No files were attached."} Work only inside the current folder.`;
       const blocks = [{ type: "text", text }];
       return connection.request("session/prompt", { sessionId, prompt: blocks, content: blocks });
     })();

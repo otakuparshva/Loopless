@@ -3,6 +3,8 @@
 import { useActionState, useState, useTransition } from "react";
 
 import { Icon } from "@/components/icons";
+import { MentionTextarea } from "@/components/mention-textarea";
+import { KIRO_AGENTS } from "@/modules/kiro-agents/catalog";
 import { FormMessage, SubmitButton } from "@/components/ui";
 import { createKiroJobAction, createPairingCodeAction, type JobFormState, type PairingState } from "./actions";
 
@@ -40,17 +42,16 @@ export function KiroJobForm({ files }: { files: Array<{ id: string; name: string
     <form action={action}>
       <FormMessage state={state} />
       <div className="composer" style={{ marginBottom: "var(--space-4)" }}>
-        <label htmlFor="kiro-prompt" className="visually-hidden">
-          What should Kiro do?
-        </label>
-        <textarea
+        <MentionTextarea
           id="kiro-prompt"
           name="prompt"
+          label="What should Kiro do? Type @ to choose agents."
           required
           maxLength={4000}
           value={prompt}
-          onChange={(event) => setPrompt(event.target.value)}
-          placeholder="For example: Read the attached meeting notes and write a short list of decisions and action items."
+          onChange={setPrompt}
+          options={KIRO_AGENTS.map((agent) => ({ handle: agent.handle, name: agent.name, description: agent.description, group: agent.category }))}
+          placeholder="Type @ to pick agents. For example: @meeting-assistant turn the attached notes into minutes and action items."
         />
         <div className="composer-bar">
           <span className="hint">Kiro works in a separate folder on your computer that contains only the files you choose below.</span>
